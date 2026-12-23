@@ -54,6 +54,7 @@
   .step h2 { display: flex; align-items: center; gap: 12px; font: 400 23px/1.2 var(--display); margin: 0 0 6px; }
   .step h2 i { font-style: normal; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: var(--night); font: 500 15px/1 var(--ui); flex: none; }
   .hint { color: var(--ink-2); margin: 0 0 14px; font-size: 15px; }
+  .hint a { color: var(--ink); text-underline-offset: 3px; }
 
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--ivory-2); padding: 4px; border-radius: 14px; }
   .tabs button { border: 0; background: none; border-radius: 10px; padding: 11px; font-weight: 500; cursor: pointer; }
@@ -136,7 +137,7 @@
 
   <section class="step" aria-labelledby="s2">
     <h2 id="s2"><i>2</i>Fill in your details</h2>
-    <p class="hint">This is our booking form. It goes to us with your message.</p>
+    <p class="hint">This is our booking form. It goes to our front desk with your message, and we use it only for your booking. See the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</p>
     <form id="form" novalidate>
       <div class="f"><label for="nm">Name</label><input id="nm" autocomplete="name" required></div>
       <div class="f2">
@@ -188,7 +189,7 @@
   </div>
 </main>
 
-<footer>Tree Rings Beach Resort · Luyang, Carmen, Cebu · <a href="../">treeringsresort.com</a></footer>
+<footer>Tree Rings Beach Resort · Luyang, Carmen, Cebu · <a href="../">treeringsresort.com</a> · <a href="../privacy.html">Privacy Notice</a></footer>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
