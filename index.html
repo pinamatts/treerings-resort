@@ -267,12 +267,22 @@
   .addons .v { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   /* ---------- how booking works ---------- */
-  .steps { display: grid; gap: 14px; margin: 50px 0 0; padding: 0; list-style: none; counter-reset: st; }
+  .steps { display: grid; gap: 0; margin: 50px 0 0; padding: 0; list-style: none; counter-reset: st; }
   @media (min-width: 860px) { .steps { grid-template-columns: repeat(4, 1fr); } }
-  .steps li { counter-increment: st; border-top: 1px solid var(--line-d); padding-top: 22px; }
+  .steps li { counter-increment: st; position: relative; padding: 0 0 40px 70px; }
+  .steps li:last-child { padding-bottom: 0; }
+  /* one gold line joins the four steps */
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 23px; top: 46px; bottom: 0; width: 1px; background: var(--gold); opacity: .55; }
+  .steps li::before { position: absolute; left: 0; top: 0; }
+  @media (min-width: 860px) {
+    .steps li, .steps li:last-child { padding: 0 28px 0 0; }
+    .steps li::before { position: static; }
+    .steps li:not(:last-child)::after { left: 46px; right: 0; top: 23px; bottom: auto; width: auto; height: 1px; }
+  }
   .steps li::before { content: counter(st); display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
                       border: 1px solid var(--gold); color: var(--gold); font: 400 1.3rem var(--display); }
-  .steps h3 { font-size: 1.5rem; margin-top: 18px; }
+  .steps h3 { font-size: 1.5rem; padding-top: 8px; }
+  @media (min-width: 860px) { .steps h3 { padding-top: 18px; } }
   .steps p { color: var(--mist); margin-top: 10px; font-size: 15.5px; }
   .steps b { color: var(--gold-2); font-weight: 400; }
 
@@ -339,6 +349,7 @@
   .gal button.tall { grid-row: span 2; }
   .gal img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
   .gal button:hover img { transform: scale(1.06); }
+  .galmore { margin-top: 26px; text-align: center; }
   .lb { position: fixed; inset: 0; z-index: 100; background: rgba(5,11,34,.96); display: grid; place-items: center;
         padding: 70px 16px 24px; gap: 14px; grid-template-rows: 1fr auto; }
   .lb[hidden] { display: none; }
@@ -418,8 +429,8 @@
   footer .family a:hover { color: var(--gold); }
 
   /* phone: booking stays one thumb away */
-  .mbar { position: fixed; z-index: 60; inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px; display: none;
-          grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; border-radius: 999px; background: rgba(7,16,48,.9);
+  .mbar { position: fixed; z-index: 60; inset: auto 84px calc(12px + env(safe-area-inset-bottom)) 12px; display: none; /* right side is kept free for the Messenger button */
+          grid-template-columns: 1fr; gap: 8px; padding: 8px; border-radius: 999px; background: rgba(7,16,48,.9);
           border: 1px solid var(--line-d); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
           transform: translateY(160%); transition: transform .5s var(--ease); }
   .mbar.show { transform: none; }
@@ -653,6 +664,7 @@
       </div>
     </div>
     <div class="gal" id="gal"></div>
+    <p class="galmore" id="galmore" hidden><button class="btn line" type="button">Show all photos</button></p>
   </div>
 </section>
 
@@ -771,7 +783,6 @@
 
 <div class="mbar" id="mbar">
   <a class="btn gold" href="#top" data-goquote>See my price</a>
-  <a class="btn line" href="https://m.me/61572305588687" target="_blank" rel="noopener">Message us</a>
 </div>
 
 <script>
@@ -938,9 +949,14 @@
   const PORTRAIT = new Set(['img/g-grill.jpg', 'img/g-poolsteps.jpg']);
   const gal = $('#gal');
   let shown = PHOTOS;
-  function paintGallery(f) {
+  /* a first look, then the rest on request; swiping in the viewer still goes through all of them */
+  const FIRST = matchMedia('(min-width: 760px)').matches ? 10 : 7, galmore = $('#galmore');
+  function paintGallery(f, all) {
     shown = f === 'all' ? PHOTOS : PHOTOS.filter(p => p[1] === f);
-    gal.innerHTML = shown.map((p, i) => {
+    const cut = !all && shown.length > FIRST + 2 ? FIRST : shown.length;
+    galmore.hidden = cut === shown.length;
+    galmore.firstElementChild.textContent = 'Show all ' + shown.length + ' photos';
+    gal.innerHTML = shown.slice(0, cut).map((p, i) => {
       const cls = PORTRAIT.has(p[0]) ? 'tall' : (i % 7 === 0 ? 'big' : '');
       return '<button type="button" class="' + cls + '" data-i="' + i + '" style="animation-delay:' + Math.min(i, 10) * 35 + 'ms" aria-label="Open photo: ' + esc(p[2]) + '">' +
              '<img src="' + p[0] + '" alt="' + esc(p[2]) + '" loading="' + (i < 6 ? 'eager' : 'lazy') + '"></button>';
@@ -950,6 +966,12 @@
     const b = e.target.closest('button'); if (!b) return;
     $$('#chips button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     paintGallery(b.dataset.f);
+  });
+  galmore.addEventListener('click', (e) => {
+    if (!e.target.closest('button')) return;
+    const from = gal.children.length;
+    paintGallery($('#chips [aria-pressed="true"]').dataset.f, true);
+    gal.children[from].focus({ preventScroll: true });
   });
   paintGallery('all');
 
@@ -1110,6 +1132,9 @@
     const dd = parse(depart.value);
     lastReq = { check_in: iso(a), check_out: iso(dd && dd > a ? dd : new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1)),
                 stay: /^Day/.test(q.what) ? 'day' : /^Rooms/.test(q.what) ? 'rooms' : /^Entire/.test(q.what) ? 'house' : 'excl', guests: g, quote_total: q.total, notes: q.summary + ' guests' };
+    /* the enquiry form further down should not ask for the same dates again */
+    if (!$('#dt').value || $('#dt').dataset.auto) { $('#dt').value = fmt(a) + (dd && dd > a ? ' to ' + fmt(dd) : ', day visit'); $('#dt').dataset.auto = '1'; }
+    if (!$('#gs').value || $('#gs').dataset.auto) { $('#gs').value = g; $('#gs').dataset.auto = '1'; }
     const msg = 'Hi Tree Rings! Is this open? ' + q.summary + ' guests. The site quoted ' + peso(q.total) + '.';
     qEl.innerHTML =
       '<div>' + (overnight ? '<div class="pick" role="group" aria-label="Choose your stay"><button type="button" data-pick="0"' + (wantHouse ? '' : ' class="on"') + '>' +
@@ -1192,6 +1217,7 @@
     paintCal();
   });
 
+  ['#dt', '#gs'].forEach(s => $(s).addEventListener('input', (e) => { delete e.target.dataset.auto; }));
   $('#enquiryform').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = id => $('#' + id).value.trim();
