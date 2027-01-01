@@ -1,14 +1,30 @@
 name: Sync booked dates
+# GitHub starts scheduled jobs late or skips them (about 4 runs a day instead of 24),
+# so each run queues the next one itself. The "calendar-wait" environment holds that
+# next step for 55 minutes without using a machine. The schedule below is only the
+# backup that restarts the chain if it ever stops.
 on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      start_next: ${{ steps.chain.outputs.start_next }}
     steps:
+      - name: Is the next run already queued?
+        id: chain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/calendar.yml/runs?status=waiting" -q .total_count)
+          echo "Waiting runs: $n"
+          if [ "$n" -gt 0 ]; then echo "start_next=false" >> "$GITHUB_OUTPUT"; else echo "start_next=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
       - name: Read the calendar feed
         env:
@@ -20,3 +36,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add booked.json 2>/dev/null || true
           git diff --cached --quiet || { git commit -m "Update booked dates"; git push; }
+  next:
+    needs: sync
+    if: ${{ !cancelled() && needs.sync.outputs.start_next != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: calendar-wait
+    steps:
+      - name: Start the next sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run calendar.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
