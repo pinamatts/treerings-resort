@@ -218,6 +218,9 @@
   .stage .ph { position: absolute; inset: 0; opacity: 0; transform: scale(1.08); transition: opacity 1.1s var(--ease), transform 2.6s var(--ease); }
   .stage .ph.on { opacity: 1; transform: none; }
   .stage .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .stage .ph .water { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+  .stage .ph .water.on { opacity: 1; }
+  @media (max-width: 700px) { .stage .ph:nth-child(2) img { object-position: 24% 50%; } .stage .ph:nth-child(3) img { object-position: 64% 50%; } }
   .stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(90deg, rgba(7,16,48,.85) 0%, rgba(7,16,48,.4) 50%, rgba(7,16,48,.05) 85%),
                 linear-gradient(0deg, rgba(7,16,48,.75), rgba(7,16,48,0) 50%); }
@@ -498,8 +501,8 @@
 <section class="day" id="day" aria-label="A day at Tree Rings">
   <div class="stage">
     <div class="ph on"><img src="img/p-beach-morning.jpg" alt="Morning light on the beach just past the garden wall." loading="lazy"></div>
-    <div class="ph"><img src="img/p-pool-balcony.jpg" alt="The pool from the upstairs balcony, with the sea beyond the palms." loading="lazy"></div>
-    <div class="ph"><img src="img/pool-dusk.jpg" alt="The pool lit at dusk, with the house and palms behind it." loading="lazy"></div>
+    <div class="ph" data-water="img/p-pool-balcony-water.webp" data-pool="152 880 95 sun" data-drop=".30 .55"><img src="img/p-pool-balcony.jpg" alt="The pool from the upstairs balcony, with the sea beyond the palms." loading="lazy"></div>
+    <div class="ph" data-water="img/pool-dusk-water.webp" data-pool="60 760 95 night" data-drop=".56 .46"><img src="img/pool-dusk.jpg" alt="The pool lit at dusk, with the house and palms behind it." loading="lazy"></div>
     <div class="copy"><div class="wrap"><div class="holder">
       <div class="chap on">
         <p class="time">Morning</p>
@@ -1228,5 +1231,6 @@
     el.hidden = false;
   });
 </script>
+<script src="water.js" defer></script>
 <script src="fbchat.js" data-page="61572305588687" data-name="Tree Rings Beach Resort" defer></script>
 </html>
